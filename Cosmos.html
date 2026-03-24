@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COSMOS — Энциклопедия Вселенной</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --apple-gray: #f5f5f7;
+            --apple-dark: #1d1d1f;
+            --text-secondary: #86868b;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none !important; /* Стандартный курсор скрыт */
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: white;
+            color: var(--apple-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- ИНТЕРАКТИВНЫЙ КУРСОР --- */
+        .cursor-follower {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            mix-blend-mode: difference; /* Эффект инверсии */
+            transition: transform 0.2s ease-out, width 0.3s, height 0.3s;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor-active {
+            width: 90px;
+            height: 90px;
+        }
+
+        /* --- НАВИГАЦИЯ --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            z-index: 9000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        nav a {
+            color: var(--apple-dark);
+            text-decoration: none;
+            margin: 0 25px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        nav a:hover { opacity: 1; }
+
+        /* --- ГЛАВНЫЙ ЭКРАН (HERO) --- */
+        .hero {
+            height: 100vh;
+            background-color: var(--apple-gray);
+            display: flex;
+            align-items: center; 
+            padding-left: 10%; 
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            z-index: 2;
+            max-width: 1000px;
+        }
+
+        .hero-title {
+            font-size: clamp(80px, 20vw, 260px);
+            font-weight: 900;
+            color: var(--apple-dark);
+            line-height: 0.8;
+            letter-spacing: -10px;
+            text-transform: uppercase;
+        }
+
+        .hero-description {
+            max-width: 550px;
+            padding-left: 25px;
+            border-left: 3px solid var(--apple-dark);
+            margin-top: 40px;
+        }
+
+        .hero-description p {
+            font-size: 20px;
+            font-weight: 400;
+            color: var(--apple-dark);
+            opacity: 0.8;
+        }
+
+        /* --- ПЛАВАЮЩИЕ ОБЪЕКТЫ --- */
+        .floating {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1;
+            filter: drop-shadow(0 20px 50px rgba(0,0,0,0.15));
+            animation: floatAnim 10s infinite ease-in-out;
+        }
+
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-40px) rotate(4deg); }
+        }
+
+        /* --- СЕКЦИИ КОНТЕНТА --- */
+        section {
+            padding: 160px 10%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .white-section { background: #fff; }
+        .dark-section { background: #000; color: #fff; }
+        .gray-section { background: #f5f5f7; }
+
+        .container { max-width: 1400px; width: 100%; margin: 0 auto; }
+
+        .huge-title {
+            font-size: clamp(45px, 9vw, 115px);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -4px;
+            margin-bottom: 60px;
+        }
+
+        .text-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            font-size: 20px;
+            color: var(--text-secondary);
+        }
+
+        .dark-section .text-cols { color: #a1a1a6; }
+
+        /* ЦВЕТНЫЕ ФОТО С ЭФФЕКТАМИ */
+        .img-box {
+            margin-top: 80px;
+            width: 100%;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.15);
+        }
+
+        .img-box img {
+            width: 100%;
+            display: block;
+            transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .img-box:hover img { transform: scale(1.05); }
+
+        /* КАРТОЧКИ ИНЖЕНЕРИИ */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 80px;
+        }
+
+        .t-card {
+            background: rgba(0,0,0,0.03);
+            padding: 50px;
+            border-radius: 40px;
+            transition: 0.4s ease;
+        }
+
+        .dark-section .t-card { background: rgba(255,255,255,0.06); }
+
+        footer {
+            padding: 100px;
+            text-align: center;
+            background: #000;
+            color: #555;
+            font-weight: 600;
+        }
+
+        @media (max-width: 968px) {
+            .text-cols { grid-template-columns: 1fr; gap: 40px; }
+            .hero-title { letter-spacing: -4px; }
+            section { padding: 100px 5%; }
+            .cursor-follower { display: none; }
+            * { cursor: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-follower"></div>
+
+    <nav>
+        <a href="#hero" class="hover-item">Главная</a>
+        <a href="#gagarin" class="hover-item">Гагарин</a>
+        <a href="#moon" class="hover-item">Луна</a>
+        <a href="#tech" class="hover-item">Технологии</a>
+        <a href="#starship" class="hover-item">Старшип</a>
+    </nav>
+
+    <div id="hero" class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title hover-item" data-aos="fade-right" data-aos-duration="2000">КОСМОС</h1>
+            <div class="hero-description" data-aos="fade-right" data-aos-delay="500" data-aos-duration="1500">
+                <p>История величайших открытий. От первого триумфального полета человека на орбиту до создания межпланетных кораблей нового поколения, которые сделают нас мультипланетарным видом.</p>
+            </div>
+        </div>
+        <img src="https://i.ibb.co/jnNLzhS/pngwing-com.png" class="floating" style="right: 5%; top: 15%; width: 40%;" alt="Луна">
+    </div>
+
+    <section id="gagarin" class="white-section">
+        <div class="container">
+            <h2 class="huge-title hover-item" data-aos="fade-right">Первая высота.</h2>
+            <div class="text-cols">
+                <div data-aos="fade-up" data-aos-delay="200">
+                    <p>12 апреля 1961 года человечество навсегда изменило свою судьбу. Юрий Гагарин, находясь внутри тесного сферического модуля корабля «Восток-1», совершил первый в истории виток вокруг Земли. Этот полет был сопряжен с колоссальным риском: никто не знал, как психика и тело человека отреагируют на длительную невесомость.</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="400">
+                    <p>Несмотря на технические сбои при входе в атмосферу и вращение капсулы, Гагарин успешно катапультировался на высоте 7 километров. Его знаменитое «Поехали!» стало отправной точкой для миллионов мечтателей, а его улыбка — символом того, что для человеческого разума нет границ.</p>
+                </div>
+            </div>
+            <div class="img-box" data-aos="zoom-in-up" data-aos-duration="1500">
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop" alt="Земля из космоса">
+            </div>
+        </div>
+    </section>
+
+    <section id="moon" class="dark-section">
+        <img src="https://i.ibb.co/rRQV3D8m/pngwing-com-1.png" class="floating" style="left: 2%; bottom: 10%; width: 25%; opacity: 1;" alt="Астронавт">
+        <div class="container">
+            <h2 class="huge-title hover-item" data-aos="fade-left">Лунная миссия.</h2>
+            <div class="text-cols">
+                <div data-aos="fade-up">
+                    <p>Программа «Аполлон» стала самым дорогим и технически сложным проектом XX века. В 1969 году Нил Армстронг и Базз Олдрин совершили «один маленький шаг», который стал гигантским скачком для всего мира. Посадка лунного модуля «Орел» производилась в ручном режиме, когда топлива оставалось меньше чем на 30 секунд полета.</p>
+                </div>
+                <div data-aos="fade-up" data-aos-delay="200">
+                    <p>Это достижение доказало, что коллективная воля тысяч инженеров, ученых и рабочих может превратить научную фантастику в реальность. Лунные образцы, доставленные на Землю, до сих пор раскрывают тайны формирования нашей Солнечной системы.</p>
+                </div>
+            </div>
+            <div class="img-box" data-aos="fade-up" data-aos-duration="1800">
+                <img src="https://images.unsplash.com/photo-1614726365930-627c75da663e?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Поверхность Луны">
+            </div>
+        </div>
+    </section>
+
+    <section id="tech" class="gray-section">
+        <div class="container">
+            <h2 class="huge-title hover-item" data-aos="fade-up">Строение Ракеты.</h2>
+            <p style="font-size: 24px; max-width: 850px; margin-bottom: 50px;" data-aos="fade-up">Ракеты — это вершина инженерного искусства, где мощь сочетается с ювелирной точностью управления.</p>
+            <div class="tech-grid">
+                <div class="t-card hover-item" data-aos="fade-right" data-aos-delay="200">
+                    <h3 style="margin-bottom: 20px;">Реактивная тяга</h3>
+                    <p>Современные двигатели выбрасывают раскаленные газы со скоростью в несколько километров в секунду. Это позволяет преодолеть гравитационный колодец Земли, требуя ежесекундного сжигания тонн топлива.</p>
+                </div>
+                <div class="t-card hover-item" data-aos="fade-up" data-aos-delay="400">
+                    <h3>Многоразовость</h3>
+                    <p>Благодаря технологиям вертикальной посадки, первая ступень ракеты больше не является мусором. Она возвращается на Землю, чтобы взлететь снова, кардинально снижая стоимость доставки грузов.</p>
+                </div>
+                <div class="t-card hover-item" data-aos="fade-left" data-aos-delay="600">
+                    <h3>Навигация</h3>
+                    <p>Бортовые компьютеры корректируют курс тысячи раз в секунду. Точность состыковки модулей в открытом космосе сопоставима с попаданием ниткой в игольное ушко на расстоянии в километры.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="starship" class="dark-section">
+        <div class="container">
+            <h2 class="huge-title hover-item" style="color: #fff;" data-aos="zoom-in">STARSHIP</h2>
+            <div class="text-cols">
+                <div data-aos="fade-right">
+                    <p>Starship от SpaceX — это самая мощная ракетная система, когда-либо созданная человеком. Полностью многоразовая архитектура, работа на метане и корпус из нержавеющей стали делают этот корабль идеальным инструментом для колонизации Марса.</p>
+                </div>
+                <div data-aos="fade-left">
+                    <p>Цель Илона Маска — построить на Красной планете город-миллионник. Starship способен перевозить до 100 человек, обеспечивая комфорт и безопасность в длительном межпланетном перелете. Это будущее, которое создается прямо сейчас.</p>
+                </div>
+            </div>
+            <div class="img-box" data-aos="fade-up" data-aos-duration="1500">
+                <img src="https://images.unsplash.com/photo-1614728263952-84ea256f9679?q=80&w=1608&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Запуск Starship">
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p class="hover-item">© 2026 SOERWAY</p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1200, once: false, mirror: true, offset: 150 });
+
+        const cursor = document.querySelector('.cursor-follower');
+        const hoverTargets = document.querySelectorAll('.hover-item, a, .t-card, img');
+
+        document.addEventListener('mousemove', e => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        hoverTargets.forEach(target => {
+            target.addEventListener('mouseenter', () => cursor.classList.add('cursor-active'));
+            target.addEventListener('mouseleave', () => cursor.classList.remove('cursor-active'));
+        });
+    </script>
+</body>
+</html>
